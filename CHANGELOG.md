@@ -18,7 +18,7 @@ Rebuilt from evidence gathered while building a production Elementor Pro V4 site
 - references/performance.md: missing `sizes` on V4 images, forced eager first images, throttled 3G first, image quality over score, median of three runs, loading states, third-party fonts and libraries
 - references/seo-and-accessibility.md: logged-out curl per crawler, JS-built content, duplicate titles, OG image, JSON-LD and llms.txt, robots.txt and the index, heading structure (Heading widget strips span classes, split h1s), skip links and landmarks, keyboard and dialogs
 - references/responsive-testing.md: resizing is not a phone test, simulators are not real devices, touch targets and safe areas, Laptop breakpoint and large-screen pitfalls, layout shift, keyboard pass
-- references/mcp-workflow.md (replaces the first draft's workflow.md): sandbox page, stale reads and preview links, two backups before publishing, undo revision log, setting before code, browser automation limits, repeated AI mistakes table with what prevented each
+- references/mcp-workflow.md: sandbox page, stale reads and preview links, two backups before publishing, undo revision log, setting before code, browser automation limits, repeated AI mistakes table with what prevented each
 - SKILL.md: hard rules, decision guide (where a property goes, class or variable, theme-aware color, failing snippet), mistakes and prevention table, confidence labels, task-to-reference table, expanded quality checklist
 - patterns.md: absolute centering without percentage transforms, pinned scroll structure with the centering offset, theme-aware component; troubleshooting.md: class priority, dark mode, snippet, SEO, and MCP entries
 
