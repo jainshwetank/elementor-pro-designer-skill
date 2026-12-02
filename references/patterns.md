@@ -1,150 +1,203 @@
-# Layout Patterns — Elementor V4
+# Layout Patterns: Elementor V4
 
-Production-tested panel instruction sequences. Copy and adapt.
+Panel instruction sequences to copy and adapt. Spacing names refer to a token scale (references/classes-and-variables.md); swap in the user's own names.
 
 ---
 
-## Pattern: Full-height section with bottom-pinned element
+## Full-height section with a bottom-pinned element
 
-Use case: Hero sections, opening screens with a scroll cue pinned to the bottom.
+Use: hero or opening screen with a scroll cue at the bottom.
 
 ```
 Flexbox "Section Wrap"
-  CLASSES: [your section class]
-  STYLE > Layout > Direction: Column
+  CLASSES: layout-column
   STYLE > Layout > Align items: center
-  STYLE > Size > Height: 100vh or 90vh ← LOCAL
+  STYLE > Size > Min height: 90vh ← LOCAL
 
   ├── Flexbox "Content"
   │     STYLE > Layout > Justify: center
-  │     STYLE > Layout > Align: center
   │     STYLE > Flex child > Flex Size: custom (grow 1) ← LOCAL
-  │     └── [Headings, CTAs, etc.]
+  │     └── [Heading, text, button]
   │
-  └── [Scroll cue or bottom element]
-        STYLE > Spacing > Margin bottom: [spacing variable] ← LOCAL
+  └── [Scroll cue]
+        STYLE > Spacing > Margin bottom: spacing_lg ← LOCAL, variable picker
 ```
 
-Key: Use `Flex child > Flex Size: grow 1` on the content area, not a fixed height.
-The bottom element pins naturally because it's the last flex child.
+Grow on the content area, not a fixed height; the last child pins to the bottom naturally. At Phone, if content crops, switch height to auto (a structural override).
 
 ---
 
-## Pattern: Two-column layout
-
-Use case: Image + text, metric + description, any side-by-side arrangement.
+## Two-column layout
 
 ```
 Flexbox "Row"
-  STYLE > Layout > Direction: Row
-  STYLE > Layout > Align items: center
-  STYLE > Layout > Gap, Column: [spacing variable] ← LOCAL
+  CLASSES: layout-row
+  STYLE > Layout > Gap, Column: spacing_lg ← LOCAL, variable picker
 
   ├── Flexbox "Left Column"
   │     STYLE > Flex child > Flex Size: custom (grow 1, shrink 1, basis 0%) ← LOCAL
-  │     └── [Content]
-  │
   └── Flexbox "Right Column"
         STYLE > Flex child > Flex Size: custom (grow 1, shrink 1, basis 0%) ← LOCAL
-        └── [Content]
 ```
 
-For unequal columns (e.g., 60/40): set basis to `60%` and `40%` respectively.
-At Phone breakpoint: change Direction to Column for stacking.
+Unequal columns: basis 60% and 40%. At Phone: Direction to Column. Leave the gap alone; the token scales.
 
 ---
 
-## Pattern: Image in a frame
-
-Use case: Screenshots, mockups, any image that needs contained sizing.
+## Image in a frame
 
 ```
 Flexbox "Frame"
-  STYLE > Size > Width: [specific px or %] ← LOCAL
-  STYLE > Size > Aspect Ratio: [match content — 16/10, 4/3, etc.] ← LOCAL
-  STYLE > Border > Radius: 4px ← LOCAL
-  STYLE > Size > Overflow: hidden ← LOCAL
+  CLASSES: ui-frame                     ← NEW CLASS if reused (it usually is)
+    (class sets: Overflow hidden, Radius, Border with color_border)
+  STYLE > Size > Width: [rem or %] ← LOCAL
+  STYLE > Size > Aspect Ratio: [match the content] ← LOCAL
 
   └── Image
-        STYLE > Size > Width: 100% ← LOCAL
-        STYLE > Size > Height: 100% ← LOCAL
-        STYLE > Size > Object fit: cover ← LOCAL
+        CLASSES: ui-frame-image         (Width 100%, Height 100%, Object fit cover)
 ```
 
-Important: Aspect ratio should serve the content. Don't force landscape framing on portrait content (e.g., phone screenshots, tall app UIs). Let the content dictate the frame shape.
+Aspect ratio serves the content: do not force landscape frames on phone screenshots. Before giving a set of images one shared height with `cover`, compare their natural ratios; a very wide image will be cropped badly.
 
 ---
 
-## Pattern: Step/section header
-
-Use case: Numbered section headers that communicate hierarchy.
+## Numbered section header (faint number)
 
 ```
-Flexbox "Step Header"
-  STYLE > Layout > Direction: Column
-  STYLE > Layout > Gap, Row: [small spacing variable] ← LOCAL
+Flexbox "Section Header"
+  CLASSES: layout-column
+  STYLE > Layout > Gap, Row: spacing_xs ← LOCAL
 
-  ├── Heading "Number" (e.g., "01")
-  │     CLASSES: [your display/muted class]
-  │     STYLE > Typography > Size: 72px ← LOCAL
-  │     STYLE > Typography > Weight: 200 ← LOCAL
-  │     STYLE > Effects > Opacity: 6% ← LOCAL
+  ├── Paragraph "Number" (e.g. "01")   ← decorative, not a heading
+  │     GENERAL > Attributes: aria-hidden = true
+  │     CLASSES: text-display mod-faint
   │
-  ├── Heading "Label" (e.g., "Step 1")
-  │     CLASSES: [your overline/label class]
+  ├── Paragraph "Label" (e.g. "Services")   ← a label, not a heading
+  │     CLASSES: text-label
   │
-  └── Heading "Title" (e.g., "The pattern")
-        CLASSES: [your h2 class]
+  └── Heading "Title"
+        GENERAL > HTML Tag: h2
+        CLASSES: text-h2
 ```
 
-The ghost number (6% opacity) creates depth without competing with the headline.
+The number gets its faintness from a dedicated faint color token (`mod-faint` mapped to `--color-text-faint`, or a decorative tint token), **not** from Effects > Opacity. Observed: opacity on text gave effective contrast near 1.2:1 and hid the failure from a color-only audit. If the number is meant to be readable, it needs 3:1 as large text. If it is pure decoration, mark it `aria-hidden` and accept that. Confirm the attribute persisted on the live page.
 
 ---
 
-## Pattern: Alternating section backgrounds
-
-Use case: Visual rhythm between content sections.
+## Alternating section backgrounds
 
 ```
-Section A: no background (inherits body background)
-Section B: STYLE > Background > Color: [secondary bg variable] ← LOCAL
-Section C: no background (inherits body background)
+Section A: no background (inherits the page)
+Section B: STYLE > Background > Color: color_surface ← LOCAL, variable picker
+           (with a theme switch: leave empty and apply a class mapped to --color-surface)
+Section C: no background
 ```
 
-Never alternate with hardcoded colors — always use variables so dark mode works.
+When a base background changes, recheck every text pair on it in both themes.
 
 ---
 
-## Pattern: Centered section with constrained text width
-
-Use case: Long-form text sections where line length needs limiting for readability.
+## Centered section with constrained text width
 
 ```
 Flexbox "Section"
-  STYLE > Layout > Direction: Column
+  CLASSES: layout-column
   STYLE > Layout > Align items: center
-  STYLE > Spacing > Padding [T/B]: [large spacing variable]
+  STYLE > Spacing > Padding T/B: spacing_section ← LOCAL
 
   └── Flexbox "Content"
-        STYLE > Size > Max width: 640px ← LOCAL
-        STYLE > Layout > Direction: Column
-        STYLE > Layout > Gap, Row: [medium spacing variable]
-        └── [Paragraphs, headings]
+        CLASSES: layout-column
+        STYLE > Size > Max width: size_content-max (about 40rem) ← LOCAL
+        STYLE > Layout > Gap, Row: spacing_md
 ```
 
-Apply max-width on the inner content wrapper, not the section itself. The section stays full-width.
+Max width on the inner wrapper; the section stays full width.
 
 ---
 
-## Pattern: Horizontal rule / section divider
-
-Use case: Visual separation within a section (not between sections).
+## Divider
 
 ```
 Div block "Divider"
-  STYLE > Size > Width: 100%, Height: 1px ← LOCAL
-  STYLE > Background > Color: [use border/muted variable] ← LOCAL
-  STYLE > Spacing > Margin [T/B]: [spacing variable] ← LOCAL
+  CLASSES: ui-divider
+    (class sets: Width 100%, Height 1px, Background color_border)
+  STYLE > Spacing > Margin T/B: spacing_md ← LOCAL
 ```
 
-Use a Div block, not the Divider widget — more control, consistent class system.
+px is fine for a 1px hairline.
+
+---
+
+## Absolute centering inside a container
+
+Do not use `top: 50%; left: 50%; transform: translate(-50%, -50%)`. Percentage translate cannot be set in the panel (observed, Elementor Pro 4.x, 2026) and conflicts with scripts that animate transform.
+
+```
+Parent Flexbox
+  STYLE > Position > Position: Relative ← LOCAL
+
+  └── Flexbox "Centered Layer"
+        STYLE > Position > Position: Absolute ← LOCAL
+        STYLE > Position > Inset: 0 / 0 / 0 / 0 ← LOCAL
+        STYLE > Layout > Display: Flex, Justify: Center, Align items: Center
+        └── [Element to center]
+```
+
+If every child of a box is absolute, the box collapses; keep one child in flow or give the box a size or aspect ratio.
+
+---
+
+## Staggered entrance
+
+Per element, Interactions tab:
+
+| Element | Interaction |
+|---|---|
+| Section header | Scroll into view, Fade In, 300ms, delay 0 |
+| Primary content | Scroll into view, Fade In, 400ms, delay 200 |
+| Supporting text | Scroll into view, Fade In, 300ms, delay 400 |
+
+Keep total stagger under about 600ms. If elements travel different distances, their arrival already reads as a sequence; extra delay can feel like dead time.
+
+---
+
+## Pinned scroll section (structure only)
+
+The structure is panel-built; the animation needs a Custom Code snippet.
+
+```
+Flexbox "Scroll Stage"            ← tall, creates the scroll runway
+  STYLE > Size > Height: 300vh to 500vh ← LOCAL
+  STYLE > Position > Position: Relative
+
+  └── Flexbox "Sticky Viewport"
+        STYLE > Size > Height: 100vh, Width: 100%
+        STYLE > Position > Position: Sticky, Anchor offset: 0
+
+        ├── Section Header
+        └── Flexbox "Stage Area"
+              STYLE > Position > Position: Relative
+              STYLE > Flex child > Flex Size: custom (grow 1)
+              ├── Layer A   (absolute, inset 0)
+              └── Layer B
+```
+
+Lessons (observed, Elementor Pro 4.x builds, 2026):
+- 200vh is rarely enough runway for a multi-step sequence.
+- No ancestor of the sticky element may have Overflow hidden.
+- **Centered in the container is not centered in the viewport.** A header above the stage pushes the center down. Compensate deliberately (a negative top margin on the centered content about the header's height) and note why, so nobody removes it.
+- Tie the sequence to scroll progress and make it reversible; timers and one-shot flags get stuck when users scroll back or scroll fast.
+- On phone, keep the mechanic where it works, with fallbacks for reduced motion, short screens, and rotation.
+
+---
+
+## Theme-aware component
+
+```
+Flexbox "Card"
+  CLASSES: ui-card mod-panel
+  STYLE > Background > Color: (empty)        ← theme color comes from the token mapping
+  STYLE > Border > Color: (empty)
+```
+
+In the token snippet: `.mod-panel { background-color: var(--color-surface); }`. A panel color variable here would stay light in dark mode (references/dark-mode-and-fouc.md).

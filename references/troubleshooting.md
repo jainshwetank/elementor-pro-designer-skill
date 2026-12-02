@@ -1,121 +1,177 @@
-# Troubleshooting — Elementor V4
+# Troubleshooting: Elementor V4
 
-Symptoms, causes, and fixes for common V4 visual builder problems.
-
----
-
-## Layout problems
-
-**Elements not stacking vertically inside a Flexbox**
-- Check Direction. It must be set to ↓ (down/column), not → (right/row).
-- If a class is setting the direction, you need to override it locally or check the class.
-
-**Flex child won't fill remaining height**
-- Set Flex child > Flex Size: Custom → Grow: 1, Shrink: 0, Basis: 0%.
-- The parent must have a defined height (vh, px, or flex itself) for grow to work.
-- Never use `height: 100%` on a flex child — use grow instead.
-
-**Two columns stacking vertically on desktop**
-- Parent Flexbox Direction must be → right (row), not ↓ down (column).
-- If a class forces column direction, override locally at desktop breakpoint.
-
-**Gap not appearing between elements**
-- Gap only works on Flexbox parents. If the parent is a Div block (non-flex), gap has no effect.
-- Solution: Change parent to Flexbox, or use Spacing > Margin on individual children.
-
-**Element overflowing its parent**
-- Set parent: Size > Overflow: hidden.
-- Check if a fixed width or min-width on the child exceeds the parent.
-
-**Sticky element not sticking**
-- Position must be set to Sticky on the element itself.
-- The parent must not have `overflow: hidden` — this breaks sticky.
-- Anchor offset controls how far from the top the element sticks.
+Symptom, cause, fix. Start with the simplest fix (a panel field, a class order, a snippet setting) before changing code.
 
 ---
 
-## Spacing problems
+## Layout
 
-**Padding not applying symmetrically**
-- Check if the link toggle (chain icon) is active. If not, T/R/B/L are set independently.
-- Check if a class is setting conflicting padding — the "local" badge will show if it's an override.
+**Elements not stacking vertically**
+- Direction must be Column. If a class sets it, check the class or override locally.
 
-**Margin between elements is uneven**
-- If you're using margin on children, gaps will compound between some elements.
-- Solution: Remove child margins, use Gap on the parent Flexbox instead.
-- Use child margin only for one-off irregular spacing needs.
+**Flex child will not fill remaining height**
+- Flex child > Flex Size: Custom, grow 1, shrink 0, basis 0%. The parent needs a height (vh, rem, or itself a flex child). Do not use Height 100% on a flex child.
 
----
+**Two columns stacking on desktop**
+- Parent Direction must be Row. Check which breakpoint you are editing; a Tablet or Phone override may be what you are seeing.
 
-## Typography problems
+**Gap not appearing**
+- Gap needs a flex (or grid) parent. Set Display: Flex or use a Flexbox.
 
-**Font size not changing**
-- A class might be setting the font size and you're editing a local override that's not taking effect.
-- Check if the Typography > Font size field shows a class badge or "local" badge.
-- If class badge: change the class in Class Manager, or override locally.
+**Sticky not sticking**
+- Position Sticky on the element itself; no ancestor with Overflow hidden; the parent must be taller than the sticky element.
 
-**Text color not matching variable**
-- Make sure the color field shows the variable name, not a hex value.
-- If it shows hex: click the color picker, select the variable icon (ƒ), choose the variable.
+**Layout broke after moving a container**
+- The container was reparented and lost its flex context, inherited values, or selectors tied to its old parent. Undo and fix in place. If a new structure is truly needed, duplicate and move the copy, then recheck every style.
 
-**Line height making text feel too tight or loose**
-- Line height is hidden under Style > Typography > Show more.
-- For body text, 1.5–1.6 is standard. For headings, 1.1–1.2 is standard.
+**Centered content sits low in a pinned section**
+- A header above the stage pushes the container's center below the viewport's center. Offset with a negative top margin about the header's height and leave a note.
 
----
+**Absolutely positioned children collapsed**
+- Absolute children do not size their parent. Keep one child in flow or give the parent a size or aspect ratio.
 
-## Dark mode problems
+**3D rotation looks flat**
+- Rotate X and Y need perspective on the parent. For a tilt, use Rotate Z.
 
-**Dark mode not applying**
-- Check that the Design Tokens snippet contains `[data-theme="dark"]` variable overrides.
-- Check that the toggle button has the `data-theme-toggle` attribute set in General tab → Attributes.
-- Check that the Dark Mode Toggle snippet is active and in the footer position.
-- Open browser DevTools and verify `html` element has `data-theme="dark"` attribute after clicking toggle.
-
-**Some elements not switching in dark mode**
-- Only elements using CSS variables will switch. Hardcoded hex colors will not.
-- Find the element, check each color field — replace any hex values with the appropriate variable.
-
-**Flash of wrong theme on page load**
-- The Dark Mode Toggle snippet reads localStorage on load, but the FOUC snippet may be delaying visibility.
-- Ensure the `data-theme` attribute is applied before `visibility: visible` is triggered.
-- Solution: Move the localStorage read to an inline `<script>` in `<head>` (before the FOUC snippet fires).
+**Overlay sits under other content despite a high z-index**
+- The Elementor page wrapper creates its own stacking context (observed). Keep the overlay inside the wrapper and position it fixed in place; do not reparent it.
 
 ---
 
-## Interaction problems
+## Spacing
+
+**Phone spacing feels wrong after overrides**
+- Per-breakpoint px or rem overrides replaced fluid tokens. Remove them, let the `clamp()` tokens work, and change the token or step if it still feels off.
+
+**Unexpected extra space**
+- Some widgets ship with default padding. Set it explicitly.
+
+**Uneven gaps between children**
+- Child margins compound. Remove them and use Gap on the parent.
+
+---
+
+## Classes and variables
+
+**Two stacked classes, the wrong one wins**
+- Conflicts resolve by Class Manager priority, not by the order on the element (observed, Elementor Pro 4.x, 2026). Inspect which rule is crossed out, then reorder in Class Manager, or use a local value for this one element.
+
+**A class edit "does nothing"**
+- A stale local value is overriding it (look for the local badge), a higher-priority class sets the same property, or a snippet rule with `!important` wins. Check the computed style.
+
+**Changing a class broke something elsewhere**
+- The class was used on elements you did not check. Revert, count usages on every page and template, then change all deliberately or create a new modifier.
+
+**A class lost properties after an MCP update**
+- A patch sent longhand properties and the stored shorthand was dropped (observed). Restore from backup and send the full declaration list in replace mode.
+
+**A gradient or easing curve vanished from a class**
+- The class parser dropped it (observed once each). Check the generated CSS; use a different technique or a snippet.
+
+**Cards look dim on some laptops**
+- A class carries a value at the Laptop breakpoint meant for smaller screens (observed). Check every breakpoint tab of the class.
+
+**Variables Manager shows a different color from the page**
+- The Variables Manager twin drifted from the snippet token. Reconcile both in the same step.
+
+---
+
+## Color and contrast
+
+**Faint text is hard to read**
+- Opacity on text, or a faint token that fails contrast. Remove opacity; use a measured faint color token at full opacity. Decorative items: `aria-hidden`.
+
+**Contrast passes on the page but fails in a card**
+- Text was checked against the page background only. Check every surface it sits on, in both themes.
+
+---
+
+## Dark mode
+
+**An element stays light in dark mode**
+- Its panel color field points at a Variables Manager variable (single light value, observed) or holds a hex value. Clear the field and apply a class mapped to a token in the snippet.
+
+**Dark mode not applying at all**
+- In the console: does `<html>` have `data-theme="dark"` after the click? If not, the toggle script is not running (published? priority? errors?). If yes, read a token with `getComputedStyle(document.body).getPropertyValue('--color-bg')`.
+
+**Flash of the wrong theme on load**
+- The attribute is set too late. Theme init must be a head snippet at priority 1 that only sets `data-theme`.
+
+**Theme flips back or disagrees between pages**
+- The init and toggle scripts use different storage keys or different storage types. Use one key in both; remove old keys on load.
+
+**Colors wrong after toggling**
+- A script captured colors at load. Use `var(--token)` instead.
+
+**A soft glow around cards in dark mode**
+- A light-mode shadow on a dark page. Use a per-theme shadow token.
+
+---
+
+## Interactions
 
 **Animation not triggering**
-- Trigger must be "Scroll into view" for scroll-based reveals.
-- Test by scrolling the element out of view and then back in.
-- If the page loaded with the element already visible, "Scroll into view" never fires — use "Page load" instead for above-the-fold elements.
+- Use Scroll into view for below-the-fold reveals; Page load above the fold.
 
-**Animation playing too early / element visible before animation**
-- The "Out" direction (Fade Out, Slide Out) is for exit animations. You likely want "In".
-- If elements are visible before scroll, check if a previous animation left them in a visible state.
+**Element visible before its animation**
+- An "Out" type was chosen, or a leftover test interaction left it in its end state.
 
-**Multiple animations on one element conflicting**
-- Check the Interactions tab — it stacks. If there's a leftover animation from testing, delete it (✕ button).
-- Two "Fade In" animations on the same element will both fire and may conflict.
-
-**Interaction not showing in Interactions tab**
-- The Interactions tab is Tab 3 (not Style, not General). Make sure you're on the right tab.
-- Only available on elements in Elementor V4 — not on legacy V3 widgets.
+**Animation feels janky at a steady frame rate**
+- Easing or stagger, not performance. Try a gentler curve and fewer delays. Several simultaneous backdrop filters can drop frames.
 
 ---
 
-## Custom Code problems
+## Custom Code
 
-**Custom Code snippet not applying**
-- Check the snippet is set to Active (toggle in the snippet list).
-- Check the Location: `<head>` for CSS, footer for JS.
-- Check for syntax errors — even a missing `;` will break the entire snippet.
+**Snippet not applying**
+- Check status (published, not Draft or Pending), location, priority, and conditions. New snippets default to priority 1, which may print them before a library they need (observed). The Custom Code list paginates; look on every page.
 
-**CSS variable not resolving**
-- Variable names in Custom Code use `--` prefix: `var(--color_accent)`.
-- Check that the variable is defined in `:root` in the Design Tokens snippet.
-- Elementor adds `--` automatically to variables defined in Variables Manager, but Custom Code snippets must use the full `var(--name)` syntax.
+**Snippet depends on another snippet and fails intermittently**
+- They share a priority and rely on tie order (unverified behavior). Give the dependency a strictly lower number, or check the dependency exists before running.
 
-**Design Tokens snippet growing too large**
-- Only color variables and class-to-color mappings belong here.
-- If you're adding layout rules, animations, or component styles — move them to a new, named snippet.
+**A panel change does nothing**
+- A snippet rule with `!important` already sets that property. Search every snippet; edit the original rule or remove the `!important`.
+
+**Inline transition delays ignored**
+- A `transition` shorthand with `!important` wiped them. Use the longhand properties.
+
+**Script inline style loses to CSS**
+- Use `el.style.setProperty(prop, value, 'important')`.
+
+**Code tested on a draft fails on the home page**
+- The page wrapper type differs (observed `wp-page` vs `wp-post`). Target both.
+
+**Lost a snippet edit**
+- Snippets keep no revisions (observed). Restore from your backup or from a saved copy of the rendered page source.
+
+**Header changes not showing after an MCP publish**
+- The header CSS file did not regenerate (observed once). Save the template in the editor, then purge caches.
+
+---
+
+## SEO and accessibility
+
+**Search or social previews show an old title**
+- A second `<title>` or stale OG tags from a head snippet. Let one system own the title; check rendered tags.
+
+**A section reads empty to crawlers**
+- Its content is built by a script. Move real content into Elementor widgets, add alt text, a screen-reader description, and a `<noscript>` fallback.
+
+**Skip link goes nowhere**
+- The page template dropped the target (observed). Add the target ID and a `main` landmark.
+
+**Inline span styling lost inside a heading**
+- The Heading widget strips span classes (observed). Use `<strong>` or `<b>` plus a class mapping.
+
+---
+
+## Editing through an AI tool (MCP)
+
+**Tool says success, page looks unchanged**
+- Reads and preview links can be stale (observed). Check the editor, or the public page logged out after publishing. Do not retry the write based on a stale read.
+
+**Preview link does not show the staged change**
+- On a published page, staged writes may not be previewable (observed). Back up, publish deliberately, check live.
+
+**MCP returns unauthorized**
+- Check where the credentials are configured; observed once, they were exported only in an interactive shell file the tool never loaded. Do not assume the password was revoked.

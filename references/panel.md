@@ -1,176 +1,142 @@
-# Panel Reference — Elementor V4
+# Panel Reference: Elementor V4
 
-## Widget Panel: 3 Tabs
+## Widget panel: 3 tabs
 
-Every widget in V4 has exactly three tabs: **General**, **Style**, **Interactions**.
+Every atomic widget in V4 has three tabs: **General**, **Style**, **Interactions**. There is no Advanced tab.
 
 ---
 
 ### Tab 1: General
 
-- **HTML Tag** — Div / Section / Header / Footer / Main / Article / Nav / Aside
-- **Link** — (+) button to add
-- **ID** — text field (use for anchor links or JS hooks; leave blank otherwise)
-- **Attributes** — (+) button to add custom `data-*` attributes (e.g., `data-theme-toggle`)
-- **Display Conditions** — Elementor Pro only; show/hide by user role, URL, date, etc.
+- **HTML Tag**: Div / Section / Header / Footer / Main / Article / Nav / Aside. Use semantic tags on structural Flexboxes; set label-like headings (overlines, eyebrows) to a paragraph tag where the widget allows.
+- **Link**: (+) to add
+- **ID**: for anchors or script hooks; leave blank otherwise
+- **Attributes**: (+) to add custom attributes such as `aria-label` or `data-*`. Observed (Elementor Pro 4.x, 2026): attributes set here did not always persist on some widgets (Heading in particular). If a script or accessibility depends on an attribute, confirm it on the live page; an ID or your own markup is a more reliable hook.
+- **Display Conditions**: Pro; show or hide by role, URL, date, and more
 
 ---
 
 ### Tab 2: Style
 
-Properties listed top to bottom as they appear in the panel.
+Top to bottom as in the panel.
 
 **Classes**
-At the top of the Style tab. Type a class name to apply from Class Manager. Multiple classes stack — separate with spaces. "local" badge = instance override. Class badge = global class property.
+Type a class name to apply it from Class Manager. Classes stack. When two set the same property, the one higher in Class Manager priority wins, not the one typed last (observed, Elementor Pro 4.x, 2026). A "local" badge means an instance value, which beats any class. See references/classes-and-variables.md.
 
 **Layout**
-- Display: `Block` / `Flex` (default) / `In-blk` / `None` / `Inline-flex`
-- Direction (Flex only): `Row` (default) / `Column` / `Row reversed` / `Column reversed`
-- Justify content: flex-start / center / flex-end / space-between / space-around / space-evenly
-- Align items: flex-start / center / flex-end / stretch
-- Gap: Column gap (px) + Row gap (px), link toggle to sync
-- Wrap: nowrap / wrap / wrap-reverse
+- Display: Block / Flex (default) / In-blk / None / Inline-flex
+- Direction (Flex): Row (default) / Column / Row reversed / Column reversed (arrow icons)
+- Justify content, Align items, Wrap
+- Gap: Column and Row, link toggle. Use spacing variables (ƒ).
 
-Flex child sub-section (visible when element is inside a Flex parent):
-- Align self: auto / flex-start / center / flex-end / stretch
-- Order: integer
-- Flex Size: Fill space (grow 1) / Fit content / Fixed / Custom (grow + shrink + basis)
+Flex child (inside a Flex parent): Align self, Order, Flex Size (Fill space / Fit content / Fixed / Custom grow, shrink, basis).
 
 **Spacing**
-- Margin: T / R / B / L, link toggle, units: px / % / vw / vh / em / rem
-- Padding: T / R / B / L, link toggle, same units
-- Note: some V4 widgets have a **default padding of 10px**. Always check and set to 0 if not needed.
+- Margin and Padding: T / R / B / L, link toggle, units px / % / vw / vh / em / rem, or a variable (ƒ)
+- Some V4 widgets ship with default padding (v1.0 noted 10px). Set padding explicitly when it matters.
 
 **Size**
-- Width, Height, Min width, Min height, Max width, Max height
-- Units: px / % / vw / vh / em / rem
-- Overflow: visible / hidden / auto / scroll
-- (Show more): Aspect Ratio, Object fit (cover / contain / fill / none)
+- Width, Height, Min and Max width and height; units px / % / vw / vh / em / rem
+- Overflow: visible / hidden / auto / scroll (hidden on any ancestor breaks sticky)
+- Show more: Aspect Ratio, Object fit
 
 **Position**
 - Position: default / relative / absolute / fixed / sticky
-- Inset (top / right / bottom / left) appears when non-default
-- Z-index
-- Anchor offset (for sticky)
+- Inset when non-default; Z-index; Anchor offset (sticky)
 
 **Typography**
-- Font family — picker; use variable picker (ƒ) to reference a font variable
-- Font weight: 100 / 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900
-- Font size + unit — use variable picker (ƒ) for a size variable or clamp value
-- Text align: left / center / right / justify
-- Text color — picker; use variable picker (ƒ) to reference a color variable
-- (Show more): Line height, Letter spacing, Word spacing, Text decoration, Text transform, Direction (LTR/RTL), Font style (italic), Text stroke
+- Font family (use a font variable), weight, size (use a size variable with `clamp()`), align, color
+- Show more: line height, letter spacing, word spacing, columns, decoration, transform, direction, style, stroke
+- For theme-aware text, leave color empty and let a class mapped in the token snippet set it (references/dark-mode-and-fouc.md)
 
 **Background**
-- Color — picker; use variable picker (ƒ) to reference a background variable
-- Overlay (+): add gradient or image overlays
-- Clipping: text / content-box / border-box / padding-box
+- Color (variable or empty for theme-aware elements), Overlay (+) for gradients or images, Clipping
 
 **Border**
-- Width: T / R / B / L or all, link toggle
-- Color — picker; use variable picker (ƒ)
-- Type: none / solid / dashed / dotted / double / groove / ridge
-- Radius: TL / TR / BR / BL, link toggle
+- Width, Color (variable), Type, Radius
 
 **Effects**
 - Blend mode
-- Opacity: 0–100%
-- Box shadow (+): color, X, Y, blur, spread, inset toggle
+- **Opacity**: do not use on text to make it faint. It hides contrast failures from color-only audits (references/color-and-contrast.md). Fine for whole-element states.
+- Box shadow (+): use a per-theme shadow token if the site has dark mode
 - Transform (+): rotate, scale, translate, skew
-- Transitions (+): property, duration, timing, delay
-- Filters (+): blur, brightness, contrast, grayscale, hue-rotate, invert, saturate, sepia
-- Backdrop filters (+): same options, apply to background behind element
+- Transitions (+), Filters (+), Backdrop filters (+)
+
+Transform notes (observed, Elementor Pro 4.x, 2026):
+- **Translate takes length values only.** Percentage moves such as `translate(-50%, -50%)` cannot be set in the panel. For centering use the inset-and-flex pattern (references/patterns.md); for percentage motion, use a script.
+- **Rotate Z** is flat 2D rotation, which is almost always what you want. Rotate X and Y are 3D tilts and barely show without perspective on the parent.
+- Backdrop filters are expensive; use on few elements.
 
 **Custom CSS**
-Code editor at the very bottom of the Style tab. **Always leave this empty.** Use classes and panel settings instead.
+Code editor at the bottom of the Style tab. **Leave it empty.** Use classes, variables, and panel fields.
 
 ---
 
 ### Tab 3: Interactions
 
-Add (+) button at the top. Multiple interactions can be stacked on one element.
+(+) to add; multiple interactions stack on one element.
 
-- **Trigger**: Page load / Scroll into view
-- **Effect**: Fade / Slide / Scale
-- **Type**: In / Out
-- **Direction**: Up / Down / Left / Right
-- **Duration**: 0 / 100 / 200 / 300 / 400 / 500 / 750 / 1000 / 1250 / 1500 ms
-- **Delay**: 0 / 100 / 200 / 300 / 400 / 500 / 750 / 1000 / 1250 / 1500 ms
-- **Preview**: ▶ play button
-- **Delete**: ✕
+- Trigger: Page load / Scroll into view
+- Effect: Fade / Slide / Scale
+- Type: In / Out
+- Direction: Up / Down / Left / Right
+- Duration and Delay: 0 / 100 / 200 / 300 / 400 / 500 / 750 / 1000 / 1250 / 1500 ms
+- Preview ▶, Delete ✕
+
+Interactions are per-element (local) settings.
 
 ---
 
-## Atomic Widgets (V4 — use these)
+## Atomic widgets (V4: use these)
 
 | Widget | Purpose | Replaces (V3) |
 |---|---|---|
-| Flexbox | Layout container with flex | Container |
-| Div block | Generic non-flex block | Inner Container |
-| Heading | `<h1>`–`<h6>` text | Heading (Basic) |
-| Paragraph | Body / rich text | Text Editor (Basic) |
+| Flexbox | Flex layout container | Container |
+| Div block | Generic block | Inner Container |
+| Heading | `<h1>` to `<h6>` | Heading (Basic) |
+| Paragraph | Body text | Text Editor |
 | Image | Image with object-fit | Image (Basic) |
-| Button | CTA button | Button (Basic) |
-| SVG | Inline SVG | — |
-| Divider | `<hr>` line separator | Divider (Basic) |
+| Button | Call to action | Button (Basic) |
+| SVG | Inline SVG | none |
+| Divider | Line separator | Divider (Basic) |
 | YouTube | Embedded video | Video (Basic) |
-| Tabs | Tabbed content | — |
+| Tabs | Tabbed content | none |
 
-## Legacy Widgets (V3 — avoid in new V4 builds)
+The atomic set was labelled Beta during 2026 and keeps growing. Check the Atomic Elements group on the user's install before saying a widget does not exist.
 
-Container, Inner Container, Text Editor, Spacer, Google Maps.
+Heading widget note (observed, Elementor Pro 4.x, 2026): it strips `span` classes from its inner HTML. Use `<strong>` or `<b>` for inline emphasis and style it through a class.
 
-These still exist for backward compatibility. Do not use in new V4 builds.
+## Legacy widgets (avoid in new V4 builds)
+
+Container, Inner Container, Text Editor, Spacer, Google Maps, and the Basic versions of Heading, Image, Video, Button, Divider. They remain for backward compatibility. Legacy widgets were read-only through the Elementor MCP (observed).
+
+**Exception:** Pro feature widgets with no atomic equivalent yet (Nav Menu, Form, and similar) are still the right choice. A native Nav Menu beats a custom-coded mobile menu.
 
 ---
 
 ## Variables Manager
 
-**How to access:**
-- When editing a color/size field in the Style tab: click the ƒ variable icon in the field, then the **+** button to create a new variable
-- Direct access: ƒ icon → **gear icon** (⚙) to open the full Variables Manager
+**Access:** in a field that accepts variables, click ƒ, then + to create; open the full manager from the ƒ menu (gear icon).
 
-Variables are CSS custom properties. Elementor stores them with a `--` prefix, so a variable named `color_accent` is referenced in code as `var(--color_accent)`.
+Facts (observed, Elementor Pro 4.x, 2026):
+- Types: color, font, size, and custom size (custom values such as `clamp()`).
+- **One value per variable.** No light/dark values; no per-breakpoint values.
+- Font variables hold the family only.
+- Values are emitted as `--name` custom properties on the site kit class on `<body>`. A variable named `color_accent` is `var(--color_accent)` in code.
+- Editable through the Elementor MCP as well as the panel.
 
-**Naming convention:** Use underscores as separators.
-```
-color_accent        → brand accent color
-color_primary       → primary text or brand color
-color_bg-primary    → background colors, text colors, border colors
-spacing_md          → padding, margin, gap values
-font_heading        → font family
-size_section-pad    → composite spacing for sections
-```
-
-**Using clamp() for responsive variables:**
-Define fluid values in Variables Manager so they scale without per-breakpoint overrides.
-```css
-/* Font size that scales from 2rem at mobile to 4rem at desktop */
-clamp(2rem, 5vw, 4rem)
-
-/* Spacing that scales from 1rem to 2rem */
-clamp(1rem, 3vw, 2rem)
-```
-Enter the clamp expression directly as the variable value. Apply to font sizes, section padding, and gap values to handle most responsiveness in one place.
+Naming: underscores, by role (`color_text-muted`, `spacing_md`, `size_h1`, `font_body`). Details in references/classes-and-variables.md.
 
 ---
 
 ## Class Manager
 
-**How to access:** Style tab → Classes field → type a class name → "Manage Classes" link, or via Elementor site settings.
+**Access:** Style tab, Classes field, Manage Classes, or from site settings.
 
-**What a class stores:**
-A class can hold multiple properties, and each property can reference a variable. Example: a `t-body` class might set font-family (via `var(--font_body)`), font-size (via `var(--size_body)`), line-height (1.55), and color (via `var(--color_text-primary)`) — all in one class.
+- A class holds many properties; each can point at a variable.
+- States: Normal / Hover / Focus / Active. Leave unused states empty.
+- Breakpoint values: a class can hold different values per breakpoint. Check every breakpoint tab when auditing, including Laptop.
+- **Priority order:** classes higher in the list win conflicts with lower ones on the same element (observed, Elementor Pro 4.x, 2026). Reorder in Class Manager or through the MCP.
+- Class badge: value from the class. Local badge: instance override, which beats the class without changing it.
 
-**Four states per class:**
-Every class in V4 has four state tabs:
-1. **Normal** — default appearance
-2. **Hover** — on mouse over
-3. **Focus** — keyboard focus
-4. **Active** — active/pressed state
-
-Set each state as needed. Hover is the most commonly used beyond Normal. Leave states empty if no change is needed for that state.
-
-**Class badge vs local badge:**
-When a class property is applied and not overridden: shows the class badge (class name).
-When you override a class property for one specific element: shows "local" badge. This does not modify the class itself — it's an instance override.
+Before editing a class, count every element that uses it (references/classes-and-variables.md).
